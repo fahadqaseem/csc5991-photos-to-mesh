@@ -66,13 +66,20 @@ MeshFlow mesh Chamfer ×100 (8-view input): VGGT filtered points 9.58, TSDF poin
 slides/            the presentation (PowerPoint, SF Pro fonts)
 media/             the 14 s pipeline video used on slide 2
 presentation_src/  scripts that build the deck, the renders and the 2D explainer animations
+code/              the pipeline (mesh repo, frozen at 6384ac5)
 ```
 
 ## Code
 
-The pipeline code lives in a separate research repository (private): `github.com/fahadqaseem/mesh`, tag **`csc5991-final`** (commit `6384ac5`, Dec 2, 2026). That tag is the exact version behind every number above. Access can be shared on request.
+The pipeline code is in the `code/` folder: a link (git submodule) to [github.com/fahadqaseem/mesh](https://github.com/fahadqaseem/mesh), frozen at commit `6384ac5` (Dec 2, 2026), the exact version behind every number above. Clone with:
 
-To rebuild the deck: `cd presentation_src && node build_deck.js && python3 add_animations.py deck_raw.pptx deck.pptx` (needs Node with `pptxgenjs`). The render scripts (`render3d.py`, `hero.py`) read pipeline outputs (`data/pp_*.ply`, photos) exported from the research repository's `outputs/`, which are not included here.
+```bash
+git clone --recursive https://github.com/fahadqaseem/csc5991-photos-to-mesh.git
+```
+
+Setup and run instructions are in `code/README.md`.
+
+To rebuild the deck: `cd presentation_src && node build_deck.js && python3 add_animations.py deck_raw.pptx deck.pptx` (needs Node with `pptxgenjs`). The render scripts (`render3d.py`, `hero.py`) read pipeline outputs (`data/pp_*.ply`, photos) exported from the pipeline's `outputs/`, which are not included here.
 
 ## Credits
 
