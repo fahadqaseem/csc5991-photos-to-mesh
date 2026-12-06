@@ -1,0 +1,118 @@
+{
+"anim/cover_split.png": [
+1100,
+1100
+],
+"anim/th_mesh.png": [
+600,
+600
+],
+"anim/th_gt.png": [
+600,
+600
+],
+"anim/photos_grid.png": [
+1048,
+520
+],
+"anim/regions_row.png": [
+1320,
+479
+],
+"anim/qr_vggt.png": [
+740,
+740
+],
+"anim/th_photo.png": [
+518,
+518
+],
+"anim/gt_grid.png": [
+1920,
+552
+],
+"anim/hero_poster.png": [
+1600,
+900
+],
+"anim/cover_hero.png": [
+960,
+540
+],
+"anim/th_mesh_cleanpts.png": [
+600,
+600
+],
+"anim/th_points.png": [
+600,
+600
+],
+"anim/flow_crop.png": [
+720,
+670
+],
+"anim/outl_views.png": [
+638,
+466
+],
+"anim/tsdf_fusion.gif": [
+1280,
+576
+],
+"anim/meshflow_flow.gif": [
+1280,
+576
+],
+"figs/2026-11-18_outliers.png": [
+1190,
+1853
+],
+"figs/2026-12-01_gt_points_meshes_1.png": [
+960,
+1950
+],
+"figs/2026-11-12_density.png": [
+1785,
+527
+],
+"figs/2026-11-19_outliers_vs_gaussian.png": [
+1690,
+494
+],
+"figs/2026-11-19_regions.png": [
+1320,
+1386
+],
+"figs/2026-11-15_gapfill_compare.png": [
+1494,
+1909
+],
+"figs/2026-11-09_inputs.png": [
+1785,
+493
+],
+"figs/2026-11-09_meshflow_outputs.png": [
+2790,
+1020
+],
+"figs/camera_rings.png": [
+2111,
+982
+],
+"figs/2026-11-12_points_compare.png": [
+3045,
+990
+],
+"figs/2026-12-01_gt_points_meshes_2.png": [
+960,
+1950
+],
+"figs/2026-12-01_outliers_signed.png": [
+1320,
+506
+],
+"figs/2026-11-08_degradation.png": [
+1785,
+1428
+]
+}

@@ -1,0 +1,9 @@
+.DS_Store
+presentation_src/deck_raw.pptx
+presentation_src/deck.pptx
+presentation_src/data/
+presentation_src/anim/fr_*/
+presentation_src/qa/
+__pycache__/
+node_modules/
+~$*.pptx
