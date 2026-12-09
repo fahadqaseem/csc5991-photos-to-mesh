@@ -100,7 +100,7 @@ section('Opening and demo');
   notes(s, [
     'TIME: 0:00 to 0:30',
     'SAY: "Hi everyone. My project is Photos to Mesh: you take a few photos of an object, and you get back a clean 3D mesh. The left half of this picture is the point cloud my pipeline builds, the right half is the mesh it ends with. Everything here runs on pretrained models, on my laptop. Let me show you first, then explain."',
-    'NOTE: I am the 4th presenter on Dec 9 (Granola, Nov 30 class).',
+    'NOTE: I am the 4th presenter on Dec 9 (announced in class, Nov 30).',
   ]);
 }
 { // 2 Hero video
@@ -113,7 +113,7 @@ section('Opening and demo');
     'TIME: 0:30 to 1:15',
     '[CLICK] the video to play it (14 seconds).',
     'SAY: "On the left, eight photos of a pencil pot. In the middle, the point cloud: about 200,000 points that come out of VGGT and a fusion step. On the right, the mesh: 982 vertices, made by a pretrained model called MeshFlow. All three panels are real outputs of the pipeline, not mockups. Per object it takes about 25 seconds for VGGT, 20 for fusion and 50 for MeshFlow on a MacBook."',
-    'NUMBERS SOURCE: 982 vertices and 200k points: pencilpot_299291_tex_v3 outputs (repo). Times: Zhong deck Nov 16 R3, backup slide 14.',
+    'NUMBERS SOURCE: 982 vertices and 200k points: pencilpot_299291_tex_v3 outputs (repo). Times: results deck Nov 16 R3, backup slide 14.',
     'CAREFUL: the photos use a known focal length; the cameras themselves are predicted by VGGT.',
     'SETUP BEFORE CLASS: play the video once in PowerPoint so it is cached.',
   ]);
@@ -146,7 +146,7 @@ section('Opening and demo');
     'SAY: "In October I proposed generating chairs from noise with a flow model I would train myself."',
     '[CLICK] "You pointed out two risks: a flow model trained like that only makes coarse shapes, no armrests, and training is far too slow for free Colab. Your advice was to use released pretrained weights."',
     '[CLICK] "So I kept the core idea, flow matching, but used it the way you suggested: pretrained models only. And instead of generating a random chair, I rebuild a real object from photos, which is the reconstruction part of this course."',
-    'NUMBERS SOURCE: Granola, Oct 19 class (project proposals): the two risks and the pretrained-weights advice.',
+    'NUMBERS SOURCE: Prof. Han\'s feedback in class, Oct 19 (project proposals): the two risks and the pretrained-weights advice.',
     'IF ASKED: "Why change the project?" Same flow-matching idea, but now it is measurable against a true shape, and it follows your advice to avoid training from scratch.',
   ]);
 }
@@ -237,7 +237,7 @@ section('Method');
     '[CLICK] "Three, optional: 3D Gaussian Splatting, per object. I fit Gaussians to the same photos and keep samples that land where the fusion left holes. I will come back to whether this is a good idea."',
     '[CLICK] "Four: MeshFlow, a pretrained mesh generator from CVPR 2026. It takes the points and outputs the mesh directly. About 50 seconds."',
     'WHITEBOARD (if asked about the data flow): photos -> (depth D_i, camera K, R_i, t_i) -> TSDF voxel grid -> 1M points -> 4,096 points -> mesh (V, F).',
-    'NUMBERS SOURCE: VGGT 1.2B: class notes Nov 16. Times: Zhong deck Nov 16 R3 backup slide 14. 3DGS settings: Zhong deck Nov 20 R1 backup slide 13 (msplat, 7,000 iterations, init 100k TSDF points).',
+    'NUMBERS SOURCE: VGGT 1.2B: class notes Nov 16. Times: results deck Nov 16 R3 backup slide 14. 3DGS settings: results deck Nov 20 R1 backup slide 13 (msplat, 7,000 iterations, init 100k TSDF points).',
     'IF ASKED: "Where is marching cubes?" Only inside stage 2, to get points from the TSDF. The final mesh is generated directly by MeshFlow; no marching cubes and no simplification on the output.',
   ]);
 }
@@ -252,7 +252,7 @@ section('Method');
     'SAY: "This is a 2D toy version of fusion. Each camera has a noisy depth map. For every cell of a grid, the camera votes: teal if the cell is in front of the surface it saw, orange if it is behind. The surface is where the votes cross zero, the white line."',
     'SAY: "With one camera, the error is 1.7% of the object size. Add cameras and the votes average out the noise: with four it drops to 1.0%. That averaging is why fusion beats VGGT\'s raw points, as you will see in the results."',
     'WHITEBOARD: per voxel x, sdf_i(x) = depth_i(pixel) - distance along the ray; truncate to [-tau, tau]; average over cameras: F(x) = sum_i w_i sdf_i(x) / sum_i w_i; surface = {F = 0}.',
-    'NUMBERS SOURCE: the 1.7% to 1.0% numbers are from the toy animation, not from the real data. Real settings: Zhong deck Nov 20 R1 backup slide 13.',
+    'NUMBERS SOURCE: the 1.7% to 1.0% numbers are from the toy animation, not from the real data. Real settings: results deck Nov 20 R1 backup slide 13.',
     'IF ASKED: "What do you lose?" Thin parts seen by only one camera get averaged away; recall drops from 0.74 to 0.68 on all 12 test shapes (Nov 20 deck, slide 3).',
   ]);
 }
@@ -293,7 +293,7 @@ section('Dataset and training');
     '[CLICK] "7 for development and 12 for testing. I never tuned anything on the 12 test shapes; one more shape, the pencil pot from the video, is only for tuning."',
     '[CLICK] "Each shape is rendered from 8 views on two rings, at 518 pixels, with a texture so VGGT has something to match."',
     '[CLICK] "I score with MeshFlow\'s own protocol: Chamfer distance times 100 on 5,000 samples, with the shape scaled to a unit box. Lower is better. I also report recall, F1 and the share of outlier points."',
-    'NUMBERS SOURCE: Zhong deck Nov 16 R3 backup slide 14; eval_protocol.md. Outliers = points more than 2% of the object size from the true surface. Recall = share of the true surface within 2% of a point.',
+    'NUMBERS SOURCE: results deck Nov 16 R3 backup slide 14; eval_protocol.md. Outliers = points more than 2% of the object size from the true surface. Recall = share of the true surface within 2% of a point.',
     'IF ASKED: "Why synthetic renders, not real photos?" Real photos have no exact ground truth. Renders let me measure every change; real photos are the next step.',
     'IF ASKED: "How do you align the reconstruction to the truth?" A similarity fit (Umeyama) between predicted and true camera centres. No ICP, so the geometry error is not hidden by the alignment.',
   ]);
@@ -324,7 +324,7 @@ section('Dataset and training');
     '[CLICK] "The one thing I do optimize is 3D Gaussian Splatting, per object: 7,000 steps on the same 8 photos, started from the fused points. That is the overfitting style from the original 3DGS paper."',
     '[CLICK] "And the classical parts, like the TSDF voxel size and the camera rig, I tuned only on the development shapes. The 12 test shapes were never used for any decision."',
     '[CLICK] "This matches the hybrid strategy you described on November 30: use a generalizing network for a fast start, then refine per scene."',
-    'NUMBERS SOURCE: VGGT 1.2B, 17 datasets, 64 A100 x 9 days: class notes Nov 16. MeshFlow release: Zhong deck Nov 20 R1 slide 10 (896M-parameter DiT, no training code). 3DGS: Nov 20 R1 backup slide 13. TSDF: voxel 0.5% of object size, truncation 6 voxels.',
+    'NUMBERS SOURCE: VGGT 1.2B, 17 datasets, 64 A100 x 9 days: class notes Nov 16. MeshFlow release: results deck Nov 20 R1 slide 10 (896M-parameter DiT, no training code). 3DGS: Nov 20 R1 backup slide 13. TSDF: voxel 0.5% of object size, truncation 6 voxels.',
     'IF ASKED: "Did you fine-tune anything?" No. Fine-tuning MeshFlow would need its training code and data (the paper used about 600k proprietary artist meshes).',
   ]);
 }
@@ -351,7 +351,7 @@ const barOpts = (h) => ({
     '[CLICK] "Why? VGGT also guesses the focal length, and on these photos its guess is 4 to 11% too short, which stretches the geometry."',
     '[CLICK] "Fix: take VGGT\'s depth maps instead, and turn them into 3D with the known focal length. That alone goes to 6.07. Then fuse all the views with TSDF: 5.58."',
     '[CLICK] "And the share of outlier points drops from 56% to 24%. Fusion wins on all 12 of 12 test shapes."',
-    'NUMBERS SOURCE: Zhong deck Nov 20 R1 slide 3 (1M points each): 8.12 / 6.07 / 5.58 Chamfer; outliers 56% / 31% / 24%; focal 4 to 11% short.',
+    'NUMBERS SOURCE: results deck Nov 20 R1 slide 3 (1M points each): 8.12 / 6.07 / 5.58 Chamfer; outliers 56% / 31% / 24%; focal 4 to 11% short.',
     'CAREFUL: all three rows use the same 8 views and 1M points. The 5.29 result on the results slide uses 12 views.',
     'IF ASKED: "Does fusion lose anything?" Yes: thin parts seen by one camera only. Recall goes 0.74 to 0.68. Better camera placement wins it back (slide 14).',
   ]);
@@ -376,7 +376,7 @@ const barOpts = (h) => ({
     '[CLICK] "It does reach more surface: recall goes from 0.68 to 0.83, and Chamfer improves from 5.58 to 5.33, with the same number of points for a fair comparison."',
     '[CLICK] "But outliers go up, from 23.9 to 28%, on all 12 shapes. 78% of the added points are off the true surface."',
     '[CLICK] "The lesson: Gaussians can only guess where no camera looked. ReSplat, presented here on November 30, has the same limitation."',
-    'NUMBERS SOURCE: Zhong deck Nov 20 R1 slide 4 (1M vs 1M, same seed): Chamfer 5.58 to 5.33, recall 0.682 to 0.825, outliers 23.9% to 28.0%, 78% off-surface. Unobserved 16% for thingi_103356: 2026-11-19_regions.png.',
+    'NUMBERS SOURCE: results deck Nov 20 R1 slide 4 (1M vs 1M, same seed): Chamfer 5.58 to 5.33, recall 0.682 to 0.825, outliers 23.9% to 28.0%, 78% off-surface. Unobserved 16% for thingi_103356: 2026-11-19_regions.png.',
   ]);
 }
 { // 14 Diagnosis
@@ -397,7 +397,7 @@ const barOpts = (h) => ({
     '[CLICK] "If no camera sees it, 40% of its samples are outliers."',
     '[CLICK] "If all 8 see it, only 0.6%."',
     '[CLICK] "And 87% of the gap points come from Gaussians no camera sees. Of course: the gaps are exactly the unseen surface. So the real fix is not a smarter filler, it is better cameras."',
-    'NUMBERS SOURCE: Zhong deck Nov 20 R1 slide 5; figure 2026-11-19_outliers_vs_gaussian.png (19 shapes pooled, right panel). Size matters too (28% at small Gaussians, 71% at large); axis ratio does not.',
+    'NUMBERS SOURCE: results deck Nov 20 R1 slide 5; figure 2026-11-19_outliers_vs_gaussian.png (19 shapes pooled, right panel). Size matters too (28% at small Gaussians, 71% at large); axis ratio does not.',
   ]);
 }
 { // 15 Fix: camera placement
@@ -418,7 +418,7 @@ const barOpts = (h) => ({
     '[CLICK] "It fills 40% of the missing surface with real, observed points. The Gaussians filled 46%, but mostly wrong."',
     '[CLICK] "Outliers drop from 23.9% to 17.4%, and recall goes from 0.68 to 0.80, better on 12 of 12."',
     '[CLICK] "And here is the surprise: 16 views on the old two rings scored worse, 5.88. Where you put the cameras matters more than how many you have."',
-    'NUMBERS SOURCE: Zhong deck Nov 20 R1 slide 9 (1M points, 12 test shapes): 8 views 5.58 / recall 0.68 / outliers 23.9%; 12 views 3 rings 5.29 / 0.80 / 17.4% / 40% gap filled; 16 views 2 rings 5.88. Figure: camera_rings.png (Nov 20 deck).',
+    'NUMBERS SOURCE: results deck Nov 20 R1 slide 9 (1M points, 12 test shapes): 8 views 5.58 / recall 0.68 / outliers 23.9%; 12 views 3 rings 5.29 / 0.80 / 17.4% / 40% gap filled; 16 views 2 rings 5.88. Figure: camera_rings.png (Nov 20 deck).',
     'IF ASKED: "Does it still run on the laptop?" Yes, 12 views fit in memory on the M4 Pro (24 GB). VGGT memory grows quickly with the number of frames (class notes Nov 16: 41 GB at 200 frames).',
   ]);
 }
@@ -444,7 +444,7 @@ const barOpts = (h) => ({
     '[CLICK] "With my fused TSDF points: 6.24, a third less error, and a closed, recognizable shape. Gaussian centres are about as accurate, 6.44, but rougher and with three times the vertices."',
     '[CLICK] "And if I give MeshFlow perfect points sampled from the true shape: 2.93. That is the ceiling."',
     'SAY: "Why can\'t better points get closer to that ceiling? The released model keeps only 4,096 random points and snaps them to a 32 cubed grid. The paper\'s version takes 32,768 points with an encoder, but that version is not public. So the detail in my million points never reaches the mesh. That is now the bottleneck."',
-    'NUMBERS SOURCE: Zhong deck Nov 16 R3 backup slide 20 (12 test shapes): filtered 9.58 / 1,440 vertices; TSDF 6.24 / 933; Gaussian centres 6.44 / 2,920; perfect points 2.93 / 265. Figure: 2026-11-09_meshflow_outputs.png (vertex counts in the figure are for these two shapes only). Release vs paper: Nov 20 R1 slide 10.',
+    'NUMBERS SOURCE: results deck Nov 16 R3 backup slide 20 (12 test shapes): filtered 9.58 / 1,440 vertices; TSDF 6.24 / 933; Gaussian centres 6.44 / 2,920; perfect points 2.93 / 265. Figure: 2026-11-09_meshflow_outputs.png (vertex counts in the figure are for these two shapes only). Release vs paper: Nov 20 R1 slide 10.',
     'CAREFUL: the mesh numbers use the 8-view TSDF points (5.58 point Chamfer), not the 12-view points.',
   ]);
 }
@@ -467,7 +467,7 @@ section('Results and discussion');
     '[CLICK] "Recall almost doubles, 0.43 to 0.80."',
     '[CLICK] "Outliers drop from 56% to 17%."',
     '[CLICK] "And one object takes about a minute and a half on a MacBook, with no GPU server."',
-    'NUMBERS SOURCE: Zhong deck Nov 20 R1 slides 3 and 9. (8.12 - 5.29) / 8.12 = 34.9%. Time: 25 + 20 + 50 s (Nov 16 R3 backup slide 14), without the optional 3DGS step.',
+    'NUMBERS SOURCE: results deck Nov 20 R1 slides 3 and 9. (8.12 - 5.29) / 8.12 = 34.9%. Time: 25 + 20 + 50 s (Nov 16 R3 backup slide 14), without the optional 3DGS step.',
     'CAREFUL: the last bar uses 12 views; the first three use 8 views. Each bar is one change added to the previous one, so say "step by step", not "same input".',
     'IF ASKED: "How does the final mesh score?" Mesh Chamfer 6.24 from 8-view TSDF points (ceiling 2.93 with perfect points). I have not yet run MeshFlow on the 12-view points.',
   ]);
@@ -492,7 +492,7 @@ section('Results and discussion');
     '[CLICK] "Two: the public MeshFlow model reads only 4,096 points. A model that reads the whole cloud should get closer to the 2.93 ceiling."',
     '[CLICK] "Three: no method can rebuild surface no camera saw. The fix is to plan the views before capture, as the third ring showed."',
     '[CLICK] "Four: so far everything is synthetic renders. Next is real phone photos, and a comparison with SAM 3D, the single-image model you suggested in class on November 16."',
-    'NUMBERS SOURCE: depth bias: Zhong deck Nov 20 R1 slide 8 (ICP with scale 0.970, below 1 on 12 of 12; outliers 23.9% to 7.0% with it, diagnostic only). Paper 32,768 points: Nov 20 R1 slide 10. SAM 3D: Granola, Nov 16 class.',
+    'NUMBERS SOURCE: depth bias: results deck Nov 20 R1 slide 8 (ICP with scale 0.970, below 1 on 12 of 12; outliers 23.9% to 7.0% with it, diagnostic only). Paper 32,768 points: Nov 20 R1 slide 10. SAM 3D: suggested in class, Nov 16.',
     'IF ASKED: "Why not just use SAM 3D?" It builds a mesh from one image, so the back of the object is generated, not measured. My pipeline uses several views and checks every number against the true shape. SAM 3D would be a strong baseline to compare against.',
   ]);
 }
@@ -540,7 +540,6 @@ section('Results and discussion');
     '11. Why not SAM 3D? Single image, so the back is generated, not measured. Good baseline for next steps. (slide 17)',
     '12. How is the reconstruction aligned to the truth for scoring? Umeyama similarity fit on camera centres, no ICP. An ICP check showed the alignment is fine (backup B4).',
     '13. Is the code yours? The pipeline wraps the released VGGT and MeshFlow code; the glue, fusion, evaluation and renders were written with AI assistance. Happy to share the repository.',
-    '14. Is this the same as your research with Prof. Zhong? It is the same pipeline I am also studying for research; for this class I framed it around the course topics (depth, SDF, 3DGS, voxels) and your October feedback.',
   ]);
 }
 // ---------------------------------------------------------------- BACKUP
@@ -564,7 +563,7 @@ function table(s, rows, x, y, w, colW, o = {}) {
     ['Gap fill', 'distance to nearest TSDF point', 'keep 3 to 10% of object size; no ground truth'],
     ['Mesh', 'MeshFlow released checkpoint', '4,096 points, 32³ grid, 28 flow steps'],
     ['Alignment', 'Umeyama on camera centres', 'no ICP']], 0.6, 1.75, 12.1, [2.4, 4.9, 4.8], { fs: 16, rowH: 0.52 });
-  notes(s, ['Source: Zhong deck Nov 20 R1 backup slide 13; MeshFlow settings: Nov 20 R1 slide 10 and pipeline_explained.md.']);
+  notes(s, ['Source: results deck Nov 20 R1 backup slide 13; MeshFlow settings: Nov 20 R1 slide 10 and pipeline_explained.md.']);
 }
 { // B2 all point clouds
   const s = slide();
@@ -577,7 +576,7 @@ function table(s, rows, x, y, w, colW, o = {}) {
     ['12 views, 2 rings', '5.62', '0.73', '20.6%'],
     ['16 views, 2 rings', '5.88', '0.75', '21.1%'],
     ['12 views, 3 rings (best)', '5.29', '0.80', '17.4%']], 0.6, 1.75, 12.1, [5.5, 2.2, 2.2, 2.2], { fs: 19, rowH: 0.6, hiRow: 7, boldRow: 7 });
-  notes(s, ['Source: Zhong deck Nov 20 R1 slides 3, 4 and 9. Same seed, alignment and metrics in every row. Recall: share of the true surface within 2% of a point.']);
+  notes(s, ['Source: results deck Nov 20 R1 slides 3, 4 and 9. Same seed, alignment and metrics in every row. Recall: share of the true surface within 2% of a point.']);
 }
 { // B3 MeshFlow paper vs release
   const s = slide();
@@ -589,7 +588,7 @@ function table(s, rows, x, y, w, colW, o = {}) {
     ['Training data', '~600k proprietary artist meshes', 'not stated'],
     ['DiT size', '427M parameters', '896M parameters'],
     ['Training code', 'not released', 'not released']], 0.6, 1.75, 12.1, [3.4, 4.35, 4.35], { fs: 19, rowH: 0.62 });
-  notes(s, ['Source: Zhong deck Nov 20 R1 slide 10; meshflow_public_vs_paper.md. The 4K input is one fixed, seeded subset for every method; farthest-point and curvature picks gave the same accuracy.']);
+  notes(s, ['Source: results deck Nov 20 R1 slide 10; meshflow_public_vs_paper.md. The 4K input is one fixed, seeded subset for every method; farthest-point and curvature picks gave the same accuracy.']);
 }
 { // B4 alignment check
   const s = slide();
@@ -599,7 +598,7 @@ function table(s, rows, x, y, w, colW, o = {}) {
     ['+ rigid ICP', '17.3%', '5.29'],
     ['+ ICP with scale (0.970, below 1 on 12 of 12)', '7.0%', '4.68']], 0.6, 1.75, 12.1, [7.1, 2.5, 2.5], { fs: 19, rowH: 0.7 });
   text(s, 'Camera fit matches the true cameras to 0.7%. The leftover error is depth: 80% of fused points sit outside the true surface.', { x: 0.6, y: 5.0, w: 12.1, h: 1.0, fontSize: 21, color: SOFT });
-  notes(s, ['Source: Zhong deck Nov 20 R1 slide 8. Two ground-truth-free fixes tried: one depth scale (mixed), depth + focal (worse on 12 of 12).']);
+  notes(s, ['Source: results deck Nov 20 R1 slide 8. Two ground-truth-free fixes tried: one depth scale (mixed), depth + focal (worse on 12 of 12).']);
 }
 { // B5 mesh scores by input
   const s = slide();
