@@ -66,6 +66,16 @@ function stat(s, x, y, w, h, big, cap, color, name, o = {}) {
 }
 function credit(s, t) { text(s, t, { x: 0.6, y: 7.0, w: 11.6, h: 0.3, fontSize: 12, color: '6E6E80', valign: 'middle' }); }
 function notes(s, lines) { s.addNotes(lines.join('\n')); }
+
+const STAGES = ['Photos', 'VGGT', 'TSDF', '3DGS', 'MeshFlow'];
+function tracker(s, active) {
+  const w = 1.0, gap = 0.08, x0 = 12.73 - (STAGES.length * w + (STAGES.length - 1) * gap), y = 0.26, h = 0.34;
+  STAGES.forEach((st, i) => {
+    const x = x0 + i * (w + gap), on = active.includes(st);
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: h / 2, fill: on ? { color: TEAL } : { type: 'none' }, line: { color: on ? TEAL : LINE, width: 1 } });
+    text(s, st, { x, y, w, h, fontSize: 12, bold: true, color: on ? BG : GRAY, align: 'center', valign: 'middle' });
+  });
+}
 let SEC = '';
 function slide(master = 'DARK') { return pres.addSlide({ masterName: master, sectionTitle: SEC }); }
 function section(t) { SEC = t; pres.addSection({ title: t }); }
@@ -89,8 +99,7 @@ section('Opening and demo');
   text(s, 'MeshFlow mesh', { x: 9.9, y: 6.78, w: 3.15, h: 0.35, fontSize: 16, color: TEAL, align: 'center' });
   notes(s, [
     'TIME: 0:00 to 0:30',
-    'SAY: "Hi everyone. My project is Photos to Mesh: you take a few photos of an object, and you get back a clean 3D mesh. The left half of this picture is the point cloud my pipeline builds, the right half is the mesh it ends with. Everything here runs on pretrained models, on my laptop. Let me show you first, then explain. I have also just started the whole pipeline running on this laptop; we will look at the result live in a few minutes."',
-    'BEFORE YOU SAY ANYTHING: in Terminal (class repo folder) run ./demo/live_demo.sh, then switch to PowerPoint. It finishes in about 2 minutes and waits for Enter until the live demo slide.',
+    'SAY: "Hi everyone. My project is Photos to Mesh: you take a few photos of an object, and you get back a clean 3D mesh. The left half of this picture is the point cloud my pipeline builds, the right half is the mesh it ends with. Everything here runs on pretrained models, on my laptop. Let me show you first, then explain."',
     'NOTE: I am the 4th presenter on Dec 9 (Granola, Nov 30 class).',
   ]);
 }
@@ -176,6 +185,7 @@ section('Context');
 { // 6 Input and output
   const s = slide();
   title(s, 'What goes in, what comes out', 'Input and output');
+  tracker(s, ['Photos', 'MeshFlow']);
   text(s, 'IN', { x: 0.6, y: 1.75, w: 2, h: 0.35, fontSize: 18, bold: true, color: TEAL, charSpacing: 3 });
   img(s, 'anim/photos_grid.png', 0.6, 2.2, 5.7, 2.8);
   text(s, '8 photos (518 px) plus the focal length', { x: 0.6, y: 5.3, w: 5.7, h: 0.5, fontSize: 22, bold: true });
@@ -234,6 +244,7 @@ section('Method');
 { // 8 TSDF GIF
   const s = slide();
   title(s, 'Every camera votes on where the surface is', 'Stage 2  ·  TSDF fusion');
+  tracker(s, ['TSDF']);
   img(s, 'anim/tsdf_fusion.gif', 0.6, 1.65, 12.1, 5.3);
   credit(s, '2D toy animation (4 cameras, noisy depth), prepared with AI assistance. Real settings: voxel 0.5% of object size, truncation 6 voxels.');
   notes(s, [
@@ -248,6 +259,7 @@ section('Method');
 { // 9 MeshFlow GIF
   const s = slide();
   title(s, 'From points to a mesh, no marching cubes', 'Stage 4  ·  MeshFlow (CVPR 2026)');
+  tracker(s, ['MeshFlow']);
   img(s, 'anim/meshflow_flow.gif', 0.6, 1.65, 12.1, 5.3);
   credit(s, '2D toy animation of the released MeshFlow checkpoint (4,096 points, 32³ grid, 28 flow steps), prepared with AI assistance.');
   notes(s, [
@@ -259,41 +271,12 @@ section('Method');
     'CAREFUL: these are the settings of the public release, not of the paper (paper: 32,768 points and an encoder). See backup B3.',
   ]);
 }
-section('Live demo');
-{ // Live demo of my own pipeline
-  const s = slide();
-  title(s, 'Live: the full pipeline on this laptop', 'Live demo');
-  card(s, 0.6, 1.75, 6.2, 4.6, { fill: '111118', line: LINE });
-  [['FF5F57', 0], ['FEBC2E', 1], ['28C840', 2]].forEach(([c, i]) => s.addShape(pres.shapes.OVAL, { x: 0.85 + i * 0.3, y: 1.95, w: 0.17, h: 0.17, fill: { color: c }, line: { color: c } }));
-  const T = [['$ ./demo/live_demo.sh', WHITE], ['', GRAY], ['== 1/3  VGGT + TSDF fusion', TEAL], ['   8 photos -> 1,000,000 points', GRAY], ['== 2/3  align (for the score)', TEAL],
-             ['== 3/3  MeshFlow', TEAL], ['   points -> 982-vertex mesh', GRAY], ['', GRAY], ['== DONE in about 2 minutes', ORG]];
-  text(s, T.map(([t, c], i) => ({ text: t || ' ', options: { color: c, breakLine: i < T.length - 1 } })), { x: 0.9, y: 2.35, w: 5.7, h: 3.85, fontSize: 19, fontFace: 'Menlo', lineSpacingMultiple: 1.1 });
-  const steps = ['Started when my talk began', 'Same code and settings as every number here', 'Rotate the points and the mesh'];
-  steps.forEach((t, i) => {
-    const y = 1.85 + i * 1.35;
-    badge(s, 7.2, y, 0.72, i + 1, TEAL, `a${i + 1}_ld${i}`, 26);
-    text(s, t, { x: 8.15, y: y - 0.12, w: 4.6, h: 0.95, fontSize: 25, bold: true, valign: 'middle', objectName: `a${i + 1}_ld${i}_t` });
-  });
-  card(s, 7.2, 5.55, 5.5, 0.8, { none: true, line: ORG, lw: 2, name: 'a4_ldn' });
-  text(s, 'No GPU server: a MacBook M4 Pro', { x: 7.45, y: 5.55, w: 5.1, h: 0.8, fontSize: 21, color: WHITE, valign: 'middle', objectName: 'a4_ldt' });
-  credit(s, 'Code: github.com/fahadqaseem/csc5991-photos-to-mesh (demo/live_demo.sh)');
-  notes(s, [
-    'TIME: 7:30 to 9:15',
-    'SAY: "Now the live demo. Remember the command I started before my first slide? That was this whole pipeline, running on this laptop."',
-    '[CLICK] "It started when I began talking: VGGT and fusion, then MeshFlow."',
-    '[CLICK] "It is the same code and the same settings as every number in this talk."',
-    '[CLICK] Cmd+Tab to Terminal, press Enter. The viewer opens: fused points on the left, the mesh on the right, spinning. "Here are the million fused points, and here is the 982-vertex mesh MeshFlow made from them." Drag to rotate, scroll to zoom, Space pauses the spin. Point at the clean outline and at the coarse spots (the 32 cubed grid). Press Q to close, Cmd+Tab back to PowerPoint.',
-    '[CLICK] "And it needs no GPU server, just this MacBook. About 2 minutes per object."',
-    'SETUP BEFORE CLASS: open Terminal in the class repo folder (Final presentation/csc5991-photos-to-mesh). Right before slide 1, run ./demo/live_demo.sh and switch to PowerPoint. It runs about 2 minutes and then waits for Enter. Do not press Enter until this slide.',
-    'BACKUP: if the run failed or is still going, run ./demo/live_demo.sh show (opens the precomputed result instantly). If the viewer itself fails, go back to the video on slide 2.',
-    'REHEARSE TONIGHT: run it once with PowerPoint open and play the slide 2 video while it runs, to check nothing stutters. If it does, start the script during slide 3 instead (it still finishes by this slide).',
-  ]);
-}
 // ---------------------------------------------------------------- DATA AND TRAINING
 section('Dataset and training');
 { // 10 Dataset
   const s = slide();
   title(s, '19 known shapes: every error is measured', 'Dataset');
+  tracker(s, ['Photos']);
   white(s, 'anim/gt_grid.png', 0.6, 1.7, 12.1, 3.75, 0.1);
   text(s, 'The 12 test shapes (Thingi10K), never used for tuning', { x: 0.6, y: 5.42, w: 12.1, h: 0.35, fontSize: 17, color: GRAY });
   const S = [['19', 'shapes, Thingi10K'], ['7 + 12', 'dev and test'], ['8', 'views, 518 px'], ['×100', 'Chamfer metric']];
@@ -304,7 +287,7 @@ section('Dataset and training');
     text(s, b, { x: x + 1.5, y: 5.92, w: 1.3, h: 0.98, fontSize: 16, color: SOFT, valign: 'middle', objectName: n + 'b' });
   });
   notes(s, [
-    'TIME: 9:15 to 10:00',
+    'TIME: 7:30 to 8:15',
     'SAY: "For data I use shapes where I know the true geometry, so every error is a number, not an opinion. These are the 12 test shapes from Thingi10K."',
     '[CLICK] "19 shapes in total."',
     '[CLICK] "7 for development and 12 for testing. I never tuned anything on the 12 test shapes; one more shape, the pencil pot from the video, is only for tuning."',
@@ -318,6 +301,7 @@ section('Dataset and training');
 { // 11 Training strategy
   const s = slide();
   title(s, 'Reuse big models, optimize only small parts', 'Training strategy');
+  tracker(s, ['VGGT', '3DGS', 'MeshFlow']);
   const cols = [
     ['GENERALIZE', TEAL, 'Frozen, used as-is', ['VGGT: 1.2B parameters, trained on 64 A100s for 9 days', 'MeshFlow: released checkpoint, no training code']],
     ['OVERFIT', ORG, 'Fit per object', ['3DGS on the 8 photos, 7,000 steps, started from TSDF points', 'The only training I run']],
@@ -334,7 +318,7 @@ section('Dataset and training');
   card(s, 0.6, 6.1, 12.1, 0.8, { none: true, line: TEAL, lw: 2, name: 'a4_ban' });
   text(s, 'Hybrid, as in class on Nov 30: feed-forward start, then per-object fitting', { x: 0.85, y: 6.1, w: 11.7, h: 0.8, fontSize: 21, bold: true, valign: 'middle', objectName: 'a4_bant' });
   notes(s, [
-    'TIME: 10:00 to 11:15',
+    'TIME: 8:15 to 9:30',
     'SAY: "My training strategy is mostly not training."',
     '[CLICK] "The two big models are frozen. VGGT has 1.2 billion parameters and took 64 A100 GPUs for nine days; I could never retrain that. MeshFlow\'s authors released a checkpoint but no training code. So both are used exactly as released."',
     '[CLICK] "The one thing I do optimize is 3D Gaussian Splatting, per object: 7,000 steps on the same 8 photos, started from the fused points. That is the overfitting style from the original 3DGS paper."',
@@ -355,25 +339,27 @@ const barOpts = (h) => ({
 { // 12 Issue 1
   const s = slide();
   title(s, "VGGT's own 3D points are noisy", 'Issue 1');
+  tracker(s, ['VGGT', 'TSDF']);
   s.addChart(pres.charts.BAR, [{ name: 'Chamfer', labels: ['VGGT point map', 'Depth maps + known focal', 'TSDF fusion'], values: [8.12, 6.07, 5.58] }],
     { x: 0.6, y: 1.7, w: 7.4, h: 5.1, chartColors: [IND, BLUE, TEAL], title: 'Point Chamfer ×100, 12 test shapes (lower is better)', ...barOpts() });
   stat(s, 8.4, 1.8, 4.3, 1.55, '4 to 11%', "VGGT's focal length is too short", ORG, 'a1_s1');
   stat(s, 8.4, 3.55, 4.3, 1.55, 'Fix', 'use the known focal, then fuse all views', TEAL, 'a2_s2');
   stat(s, 8.4, 5.3, 4.3, 1.5, '56% → 24%', 'outlier points (more than 2% off)', TEAL, 'a3_s3', { outline: true });
   notes(s, [
-    'TIME: 11:15 to 12:30',
+    'TIME: 9:30 to 10:45',
     'SAY: "Now the issues I hit, and what fixed them. Issue one: VGGT\'s own point map is noisy. On the 12 test shapes its Chamfer error is 8.12."',
     '[CLICK] "Why? VGGT also guesses the focal length, and on these photos its guess is 4 to 11% too short, which stretches the geometry."',
     '[CLICK] "Fix: take VGGT\'s depth maps instead, and turn them into 3D with the known focal length. That alone goes to 6.07. Then fuse all the views with TSDF: 5.58."',
     '[CLICK] "And the share of outlier points drops from 56% to 24%. Fusion wins on all 12 of 12 test shapes."',
     'NUMBERS SOURCE: Zhong deck Nov 20 R1 slide 3 (1M points each): 8.12 / 6.07 / 5.58 Chamfer; outliers 56% / 31% / 24%; focal 4 to 11% short.',
     'CAREFUL: all three rows use the same 8 views and 1M points. The 5.29 result on the results slide uses 12 views.',
-    'IF ASKED: "Does fusion lose anything?" Yes: thin parts seen by one camera only. Recall goes 0.74 to 0.68. Better camera placement wins it back (slide 15).',
+    'IF ASKED: "Does fusion lose anything?" Yes: thin parts seen by one camera only. Recall goes 0.74 to 0.68. Better camera placement wins it back (slide 14).',
   ]);
 }
 { // 13 Issue 2
   const s = slide();
   title(s, 'Holes where no camera looks', 'Issue 2');
+  tracker(s, ['3DGS']);
   const r = white(s, 'anim/regions_row.png', 0.6, 1.7, 7.3, 3.0, 0.1);
   text(s, 'Purple: surface no photo sees (16% of this cup, mostly its underside)', { x: 0.6, y: r.y + r.h + 0.22, w: 7.3, h: 0.7, fontSize: 18, color: GRAY });
   text(s, 'Try: fill holes with 3DGS', { x: 8.3, y: 1.75, w: 4.45, h: 0.55, fontSize: 26, bold: true, objectName: 'a1_try' });
@@ -384,7 +370,7 @@ const barOpts = (h) => ({
            { text: 'The same limit as ReSplat, presented in class on Nov 30', options: { fontSize: 17, color: GRAY } }],
     { x: 0.9, y: 5.6, w: 11.6, h: 1.25, valign: 'middle', objectName: 'a4_lest' });
   notes(s, [
-    'TIME: 12:30 to 13:45',
+    'TIME: 10:45 to 12:00',
     'SAY: "Issue two: holes. With 8 cameras on two rings above the object, some surface is never seen. On this cup, purple is unseen surface: 16%, mostly the underside."',
     '[CLICK] "My first try: 3D Gaussian Splatting. Fit Gaussians to the photos, then sample points from them where the fusion left holes."',
     '[CLICK] "It does reach more surface: recall goes from 0.68 to 0.83, and Chamfer improves from 5.58 to 5.33, with the same number of points for a fair comparison."',
@@ -396,6 +382,7 @@ const barOpts = (h) => ({
 { // 14 Diagnosis
   const s = slide();
   title(s, 'Outliers come from unseen Gaussians', 'Issue 2  ·  Diagnosis');
+  tracker(s, ['3DGS']);
   const r = white(s, 'anim/outl_views.png', 0.6, 1.7, 6.9, 4.85, 0.12);
   s.addShape(pres.shapes.OVAL, { x: 0.75, y: 6.78, w: 0.18, h: 0.18, fill: { color: '2F7BD9' }, line: { color: '2F7BD9' } });
   text(s, 'all Gaussian samples', { x: 1.0, y: 6.7, w: 2.6, h: 0.35, fontSize: 15, color: SOFT, valign: 'middle' });
@@ -405,7 +392,7 @@ const barOpts = (h) => ({
   stat(s, 7.9, 3.45, 4.8, 1.5, '0.6%', 'when all 8 cameras see it', TEAL, 'a2_v8', { bfs: 48, bh: 0.7 });
   stat(s, 7.9, 5.15, 4.8, 1.5, '87%', 'of gap points come from Gaussians no camera sees', ORG, 'a3_v87', { bfs: 48, bh: 0.7 });
   notes(s, [
-    'TIME: 13:45 to 14:30 (OPTIONAL: skip if behind; say the one sentence on slide 13 instead)',
+    'TIME: 12:00 to 12:45 (OPTIONAL: skip if behind; say the one sentence on slide 12 instead)',
     'SAY: "Why do the Gaussians add outliers? I counted, for every Gaussian, how many cameras can see its centre."',
     '[CLICK] "If no camera sees it, 40% of its samples are outliers."',
     '[CLICK] "If all 8 see it, only 0.6%."',
@@ -416,6 +403,7 @@ const barOpts = (h) => ({
 { // 15 Fix: camera placement
   const s = slide();
   title(s, "Move the cameras, don't just add more", 'Fix');
+  tracker(s, ['Photos']);
   const r = white(s, 'figs/camera_rings.png', 0.6, 1.7, 7.4, 3.75, 0.1);
   text(s, 'New: a third ring at -10°, looking up at the underside', { x: 0.6, y: r.y + r.h + 0.2, w: 7.4, h: 0.4, fontSize: 18, color: GRAY });
   stat(s, 8.35, 1.75, 4.35, 1.25, '5.58 → 5.29', 'Chamfer with 12 views on 3 rings', TEAL, 'a1_f1', { bfs: 34, bh: 0.6, cfs: 17 });
@@ -424,7 +412,7 @@ const barOpts = (h) => ({
   card(s, 0.6, 6.0, 12.1, 0.85, { none: true, line: ORG, lw: 2, name: 'a4_pc' });
   text(s, '16 views on the old 2 rings scored worse (5.88): placement beats count', { x: 0.85, y: 6.0, w: 11.7, h: 0.85, fontSize: 22, bold: true, valign: 'middle', objectName: 'a4_pct' });
   notes(s, [
-    'TIME: 14:30 to 15:30',
+    'TIME: 12:45 to 13:45',
     'SAY: "So I changed where the cameras are. The old setup had two rings above the object, at 20 and 50 degrees. I added a third ring at minus 10 degrees, looking up at the underside. 12 views in total."',
     '[CLICK] "Chamfer goes from 5.58 to 5.29, better on 10 of 12 shapes."',
     '[CLICK] "It fills 40% of the missing surface with real, observed points. The Gaussians filled 46%, but mostly wrong."',
@@ -437,6 +425,7 @@ const barOpts = (h) => ({
 { // 16 Issue 3: MeshFlow bottleneck
   const s = slide();
   title(s, 'The mesh model sees only 4,096 points', 'Issue 3');
+  tracker(s, ['MeshFlow']);
   const P = 'figs/2026-11-09_meshflow_outputs.png', IW = sz(P)[0];
   const r = white(s, P, 0.6, 1.62, 12.1, 4.55, 0.1);
   const cols = [[575, 945, IND, '9.58', 'a1_m1'], [1010, 1400, TEAL, '6.24', 'a2_m2'], [1915, 2280, ORG, '2.93', 'a3_m3']];
@@ -449,7 +438,7 @@ const barOpts = (h) => ({
   text(s, 'Mesh Chamfer ×100', { x: 0.6, y: r.y + r.h + 0.3, w: 2.4, h: 0.45, fontSize: 16, color: GRAY, valign: 'middle' });
   credit(s, 'Mean over the 12 test shapes, same seed. Rows: pencil pot (tuning) and a test shape. Released checkpoint: 4,096 points on a 32³ grid.');
   notes(s, [
-    'TIME: 15:30 to 16:45',
+    'TIME: 13:45 to 15:00',
     'SAY: "Issue three is the mesh stage. Same MeshFlow model, same seed, different input points. Top row is the pencil pot, bottom row a test shape."',
     '[CLICK] "With VGGT\'s filtered points, the old input, the mesh is torn apart: Chamfer 9.58."',
     '[CLICK] "With my fused TSDF points: 6.24, a third less error, and a closed, recognizable shape. Gaussian centres are about as accurate, 6.44, but rougher and with three times the vertices."',
@@ -464,6 +453,7 @@ section('Results and discussion');
 { // 17 Results
   const s = slide();
   title(s, 'Results on 12 test shapes, never tuned on', 'Results');
+  tracker(s, ['Photos', 'VGGT', 'TSDF', 'MeshFlow']);
   s.addChart(pres.charts.BAR, [{ name: 'Chamfer', labels: ['VGGT point map', 'Depth + known focal', 'TSDF fusion', '12 views, 3 rings'], values: [8.12, 6.07, 5.58, 5.29] }],
     { x: 0.6, y: 1.7, w: 7.3, h: 5.15, chartColors: [IND, BLUE, '2FA8B0', TEAL], title: 'Point Chamfer ×100 (lower is better)', ...barOpts() });
   stat(s, 8.25, 1.75, 4.45, 1.15, '35% less', 'point error (8.12 → 5.29)', TEAL, 'a1_r1', { bfs: 32, bh: 0.55, cfs: 17 });
@@ -471,7 +461,7 @@ section('Results and discussion');
   stat(s, 8.25, 4.31, 4.45, 1.15, '56% → 17%', 'outlier points', TEAL, 'a3_r3', { bfs: 32, bh: 0.55, cfs: 17 });
   stat(s, 8.25, 5.59, 4.45, 1.15, '~95 s', 'per object, on a laptop', WHITE, 'a4_r4', { bfs: 32, bh: 0.55, cfs: 17 });
   notes(s, [
-    'TIME: 16:45 to 17:45',
+    'TIME: 15:00 to 16:00',
     'SAY: "Putting it together, on the 12 test shapes I never tuned on."',
     '[CLICK] "Point error goes from 8.12 with VGGT alone to 5.29: 35% less."',
     '[CLICK] "Recall almost doubles, 0.43 to 0.80."',
@@ -497,7 +487,7 @@ section('Results and discussion');
     text(s, b, { x: x + 1.0, y: y + 1.1, w: 4.8, h: 1.05, fontSize: 20, color: TEAL, objectName: n + 'b' });
   });
   notes(s, [
-    'TIME: 17:45 to 18:45',
+    'TIME: 16:00 to 17:00',
     '[CLICK] "One: VGGT places surfaces about 1% too close to the camera, on all 12 shapes. I tried two fixes that need no ground truth; neither works reliably yet. A learned or multi-view correction is future work."',
     '[CLICK] "Two: the public MeshFlow model reads only 4,096 points. A model that reads the whole cloud should get closer to the 2.93 ceiling."',
     '[CLICK] "Three: no method can rebuild surface no camera saw. The fix is to plan the views before capture, as the third ring showed."',
@@ -517,7 +507,7 @@ section('Results and discussion');
     text(s, t, { x: 1.5, y, w: 11.2, h: 0.8, fontSize: 28, bold: true, valign: 'middle', objectName: n + 't' });
   });
   notes(s, [
-    'TIME: 18:45 to 19:45',
+    'TIME: 17:00 to 18:00',
     '[CLICK] "One: with pretrained VGGT and MeshFlow I go from photos to a mesh without training any big model, as you advised in October."',
     '[CLICK] "Two: fusing views with a classical TSDF beats the network\'s raw points: 8.12 to 5.58."',
     '[CLICK] "Three: Gaussian Splatting can fill holes, but only by guessing, and guesses add outliers."',
@@ -535,19 +525,19 @@ section('Results and discussion');
   img(s, 'anim/qr_repo.png', 8.6, 1.8, 3.9, 3.9);
   text(s, 'github.com/fahadqaseem/csc5991-photos-to-mesh', { x: 7.6, y: 6.05, w: 5.9, h: 0.35, fontSize: 16, color: SOFT, align: 'center' });
   notes(s, [
-    'TIME: after 20:00',
+    'TIME: after 18:15 (you have about 2 minutes of spare time for questions)',
     'Q&A BANK',
     '1. What are the inputs? 8 photos (518 px) plus the focal length. No camera poses, no depth sensor. (slide 5)',
-    '2. Do training and test inputs match? VGGT: trained on 17 real and synthetic datasets; my renders are in range. MeshFlow: trained on clean points from artist meshes, tested on my noisy reconstructed points; that gap is 6.24 vs the 2.93 ceiling. (slides 5, 16)',
-    '3. How is it trained? The two big models are frozen as released. Only 3DGS is optimized, per object, 7,000 steps. Classical settings were tuned on 7 dev shapes; the 12 test shapes were never used for decisions. (slide 11, B1)',
+    '2. Do training and test inputs match? VGGT: trained on 17 real and synthetic datasets; my renders are in range. MeshFlow: trained on clean points from artist meshes, tested on my noisy reconstructed points; that gap is 6.24 vs the 2.93 ceiling. (slides 5, 15)',
+    '3. How is it trained? The two big models are frozen as released. Only 3DGS is optimized, per object, 7,000 steps. Classical settings were tuned on 7 dev shapes; the 12 test shapes were never used for decisions. (slide 10, B1)',
     '4. Classification or regression? VGGT regresses depth and cameras. MeshFlow is flow matching: it regresses a velocity field that moves noise to vertices; it is generative. (slide 8)',
     '5. Explicit or implicit? TSDF is implicit (signed distance per voxel). Points, Gaussians and the mesh are explicit. (slide 4)',
-    '6. Speed and memory? About 25 + 20 + 50 s per object on a MacBook M4 Pro with 24 GB. VGGT memory grows with the number of frames, so 12 views is a sweet spot on the laptop. (slides 6, 15)',
-    '7. Failure cases? Thin parts seen by one camera get averaged away by fusion; undersides are unseen with two high rings; the mesh model loses detail finer than its 32³ grid. (slides 13, 16)',
+    '6. Speed and memory? About 25 + 20 + 50 s per object on a MacBook M4 Pro with 24 GB. VGGT memory grows with the number of frames, so 12 views is a sweet spot on the laptop. (slides 6, 14)',
+    '7. Failure cases? Thin parts seen by one camera get averaged away by fusion; undersides are unseen with two high rings; the mesh model loses detail finer than its 32³ grid. (slides 12, 15)',
     '8. How is the mesh extracted? Not with marching cubes: MeshFlow outputs vertices and faces directly. Marching cubes is only used inside fusion to get points. (slides 6, 8)',
     '9. Moving scenes? No, static objects only. A moving scene would need something like 4D Gaussian Splatting (the sports example from Nov 30).',
-    '10. Compared to the previous method? VGGT alone: point Chamfer 8.12; mine: 5.58 with 8 views, 5.29 with 12. Mesh: 9.58 to 6.24. (slides 12, 16, 17)',
-    '11. Why not SAM 3D? Single image, so the back is generated, not measured. Good baseline for next steps. (slide 18)',
+    '10. Compared to the previous method? VGGT alone: point Chamfer 8.12; mine: 5.58 with 8 views, 5.29 with 12. Mesh: 9.58 to 6.24. (slides 11, 15, 16)',
+    '11. Why not SAM 3D? Single image, so the back is generated, not measured. Good baseline for next steps. (slide 17)',
     '12. How is the reconstruction aligned to the truth for scoring? Umeyama similarity fit on camera centres, no ICP. An ICP check showed the alignment is fine (backup B4).',
     '13. Is the code yours? The pipeline wraps the released VGGT and MeshFlow code; the glue, fusion, evaluation and renders were written with AI assistance. Happy to share the repository.',
     '14. Is this the same as your research with Prof. Zhong? It is the same pipeline I am also studying for research; for this class I framed it around the course topics (depth, SDF, 3DGS, voxels) and your October feedback.',
