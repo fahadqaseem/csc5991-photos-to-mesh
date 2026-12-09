@@ -89,7 +89,8 @@ section('Opening and demo');
   text(s, 'MeshFlow mesh', { x: 9.9, y: 6.78, w: 3.15, h: 0.35, fontSize: 16, color: TEAL, align: 'center' });
   notes(s, [
     'TIME: 0:00 to 0:30',
-    'SAY: "Hi everyone. My project is Photos to Mesh: you take a few photos of an object, and you get back a clean 3D mesh. The left half of this picture is the point cloud my pipeline builds, the right half is the mesh it ends with. Everything here runs on pretrained models, on my laptop. Let me show you first, then explain."',
+    'SAY: "Hi everyone. My project is Photos to Mesh: you take a few photos of an object, and you get back a clean 3D mesh. The left half of this picture is the point cloud my pipeline builds, the right half is the mesh it ends with. Everything here runs on pretrained models, on my laptop. Let me show you first, then explain. I have also just started the whole pipeline running on this laptop; we will look at the result live in a few minutes."',
+    'BEFORE YOU SAY ANYTHING: in Terminal (class repo folder) run ./demo/live_demo.sh, then switch to PowerPoint. It finishes in about 2 minutes and waits for Enter until the live demo slide.',
     'NOTE: I am the 4th presenter on Dec 9 (Granola, Nov 30 class).',
   ]);
 }
@@ -106,32 +107,6 @@ section('Opening and demo');
     'NUMBERS SOURCE: 982 vertices and 200k points: pencilpot_299291_tex_v3 outputs (repo). Times: Zhong deck Nov 16 R3, backup slide 14.',
     'CAREFUL: the photos use a known focal length; the cameras themselves are predicted by VGGT.',
     'SETUP BEFORE CLASS: play the video once in PowerPoint so it is cached.',
-  ]);
-}
-{ // 3 Live demo
-  const s = slide();
-  title(s, 'Your photos to 3D, live in the browser', 'Live demo');
-  card(s, 0.6, 1.75, 4.2, 4.2, { fill: WHITE, r: 0.14 });
-  img(s, 'anim/qr_vggt.png', 0.8, 1.95, 3.8, 3.8);
-  text(s, 'huggingface.co/spaces/facebook/vggt', { x: 0.45, y: 6.08, w: 4.5, h: 0.35, fontSize: 16, color: SOFT, align: 'center' });
-  const steps = ['Walk around a chair, take 8 to 12 photos', 'Upload them to the VGGT demo', 'Spin the 3D points it returns'];
-  steps.forEach((t, i) => {
-    const y = 1.95 + i * 1.22;
-    badge(s, 5.45, y, 0.72, i + 1, TEAL, `a${i + 1}_st${i}`, 26);
-    text(s, t, { x: 6.45, y: y - 0.06, w: 6.3, h: 0.85, fontSize: 28, bold: true, valign: 'middle', objectName: `a${i + 1}_st${i}_t` });
-  });
-  card(s, 5.45, 5.65, 7.25, 0.95, { none: true, line: ORG, lw: 2, name: 'a4_nb' });
-  text(s, 'This is stage 1 of my pipeline. The rest turns these points into a mesh.', { x: 5.7, y: 5.65, w: 6.85, h: 0.95, fontSize: 21, color: WHITE, valign: 'middle', objectName: 'a4_nt' });
-  credit(s, 'VGGT: Wang et al., CVPR 2025 (Meta AI and Oxford VGG). Official Hugging Face demo.');
-  notes(s, [
-    'TIME: 1:15 to 3:00 (cap the live part at about 90 seconds)',
-    'SAY: "You can try stage 1 yourselves. Scan the code; it opens the official VGGT demo."',
-    '[CLICK] "I walk around this chair and take about ten photos." (Take them live, or use the set already on the laptop.)',
-    '[CLICK] "I upload them. VGGT is one transformer: it predicts a camera and a depth map for every photo in one forward pass."',
-    '[CLICK] "And here is the chair in 3D. I can spin it. Notice it is points, not a surface, and it is noisy at the edges. That is the problem the rest of my project solves."',
-    '[CLICK] "So this is stage 1. The rest of the talk is how I turn these points into a clean mesh."',
-    'SETUP BEFORE CLASS: sign in to Hugging Face on the laptop (the Space runs on shared ZeroGPU, and signed-in users get more GPU time). Open the Space the day before and again 10 minutes before class, so it is warm. The Space also accepts a short video: a 10 second walk around the chair is the fastest live option. Keep 10 chair photos (taken in advance) on the desktop in case the phone transfer is slow. Phone hotspot as backup. If the Space queues or fails, say "the GPU queue is busy" and go back to the video on slide 2.',
-    'IF ASKED: "Is this your model?" No. VGGT is Meta and Oxford\'s pretrained model (CVPR 2025). I use it as stage 1 of my pipeline.',
   ]);
 }
 { // 4 Where I started
@@ -158,7 +133,7 @@ section('Opening and demo');
   img(s, 'anim/th_mesh.png', 9.1, 3.15, 3.4, 2.65, 'a2_nowi');
   text(s, 'Pretrained models only', { x: 9.1, y: 6.0, w: 3.45, h: 0.45, fontSize: 20, color: TEAL, objectName: 'a2_nowc' });
   notes(s, [
-    'TIME: 3:00 to 4:00',
+    'TIME: 1:15 to 2:15',
     'SAY: "In October I proposed generating chairs from noise with a flow model I would train myself."',
     '[CLICK] "You pointed out two risks: a flow model trained like that only makes coarse shapes, no armrests, and training is far too slow for free Colab. Your advice was to use released pretrained weights."',
     '[CLICK] "So I kept the core idea, flow matching, but used it the way you suggested: pretrained models only. And instead of generating a random chair, I rebuild a real object from photos, which is the reconstruction part of this course."',
@@ -188,7 +163,7 @@ section('Context');
   });
   text(s, 'The course pipeline: my project is the reconstruction step', { x: 0.6, y: 6.2, w: 12.1, h: 0.4, fontSize: 18, color: GRAY, objectName: 'a5_cap' });
   notes(s, [
-    'TIME: 4:00 to 5:00',
+    'TIME: 2:15 to 3:15',
     'SAY: "Almost every part of this project is something we covered."',
     '[CLICK] "Depth: VGGT, which we saw in class on November 16, gives a depth map and a camera for each photo."',
     '[CLICK] "SDF: I merge the depth maps with a truncated signed distance field, the classic TSDF fusion."',
@@ -211,7 +186,7 @@ section('Context');
   const chips = ['Explicit output', 'No camera poses', 'No depth sensor', 'No training'];
   chips.forEach((c, i) => pill(s, 0.6 + i * 3.08, 6.15, 2.85, 0.6, c, { line: i === 0 ? TEAL : GRAY, color: i === 0 ? TEAL : SOFT, fs: 19, name: 'a1_ch' + i }));
   notes(s, [
-    'TIME: 5:00 to 5:45',
+    'TIME: 3:15 to 4:00',
     'SAY: "The input is just eight photos and the camera\'s focal length. The output is a triangle mesh, vertices and faces, about a thousand vertices. That is an explicit format any AR or VR engine can load directly."',
     '[CLICK] "What I do not need: no camera poses, VGGT predicts them; no depth sensor; and no training of my own for the big models."',
     'IF ASKED: "Do training and test inputs match?" VGGT was trained on real and synthetic photos; my test photos are synthetic renders, which it handles well. MeshFlow was trained on clean points from artist meshes, but at test time it gets my noisy reconstructed points. That mismatch is exactly the gap between 6.24 and the 2.93 ceiling on the MeshFlow slide.',
@@ -245,7 +220,7 @@ section('Method');
   });
   text(s, 'Times per object on a MacBook M4 Pro, 24 GB', { x: 0.6, y: 6.62, w: 8, h: 0.35, fontSize: 16, color: GRAY });
   notes(s, [
-    'TIME: 5:45 to 7:15',
+    'TIME: 4:00 to 5:30',
     'SAY: "Here is the whole pipeline. Four stages."',
     '[CLICK] "One: VGGT, pretrained, 1.2 billion parameters. From the photos it predicts a depth map and a camera for each one. About 25 seconds."',
     '[CLICK] "Two: TSDF fusion, a classical method. It merges all depth maps into one surface and I sample a million points from it. About 20 seconds. Next slide shows how."',
@@ -262,7 +237,7 @@ section('Method');
   img(s, 'anim/tsdf_fusion.gif', 0.6, 1.65, 12.1, 5.3);
   credit(s, '2D toy animation (4 cameras, noisy depth), prepared with AI assistance. Real settings: voxel 0.5% of object size, truncation 6 voxels.');
   notes(s, [
-    'TIME: 7:15 to 8:15',
+    'TIME: 5:30 to 6:30',
     'SAY: "This is a 2D toy version of fusion. Each camera has a noisy depth map. For every cell of a grid, the camera votes: teal if the cell is in front of the surface it saw, orange if it is behind. The surface is where the votes cross zero, the white line."',
     'SAY: "With one camera, the error is 1.7% of the object size. Add cameras and the votes average out the noise: with four it drops to 1.0%. That averaging is why fusion beats VGGT\'s raw points, as you will see in the results."',
     'WHITEBOARD: per voxel x, sdf_i(x) = depth_i(pixel) - distance along the ray; truncate to [-tau, tau]; average over cameras: F(x) = sum_i w_i sdf_i(x) / sum_i w_i; surface = {F = 0}.',
@@ -276,12 +251,42 @@ section('Method');
   img(s, 'anim/meshflow_flow.gif', 0.6, 1.65, 12.1, 5.3);
   credit(s, '2D toy animation of the released MeshFlow checkpoint (4,096 points, 32³ grid, 28 flow steps), prepared with AI assistance.');
   notes(s, [
-    'TIME: 8:15 to 9:15',
+    'TIME: 6:30 to 7:30',
     'SAY: "Stage four, MeshFlow, as a 2D toy."',
     'SAY: "One: it keeps only 4,096 random points of my cloud. Two: it snaps them onto a 32 by 32 by 32 voxel grid; anything finer than one cell is lost. Three: tokens start as random noise and flow along straight paths to vertex positions in 28 steps. That is flow matching, the same idea as my October proposal, but now guided by the points. Four: tokens the model marks as unused disappear, and edges connect the vertices into faces."',
     'IF ASKED: "Classification or regression?" Flow matching is regression: the network predicts a velocity that moves each token toward its target. It is a generative model, so the same points can give slightly different meshes with a different seed; I fix the seed.',
     'IF ASKED: "Why not marching cubes on the TSDF?" Marching cubes gives a dense, noisy mesh with very many small triangles. MeshFlow gives a compact, artist-like mesh of about a thousand vertices.',
     'CAREFUL: these are the settings of the public release, not of the paper (paper: 32,768 points and an encoder). See backup B3.',
+  ]);
+}
+section('Live demo');
+{ // Live demo of my own pipeline
+  const s = slide();
+  title(s, 'Live: the full pipeline on this laptop', 'Live demo');
+  card(s, 0.6, 1.75, 6.2, 4.6, { fill: '111118', line: LINE });
+  [['FF5F57', 0], ['FEBC2E', 1], ['28C840', 2]].forEach(([c, i]) => s.addShape(pres.shapes.OVAL, { x: 0.85 + i * 0.3, y: 1.95, w: 0.17, h: 0.17, fill: { color: c }, line: { color: c } }));
+  const T = [['$ ./demo/live_demo.sh', WHITE], ['', GRAY], ['== 1/3  VGGT + TSDF fusion', TEAL], ['   8 photos -> 1,000,000 points', GRAY], ['== 2/3  align (for the score)', TEAL],
+             ['== 3/3  MeshFlow', TEAL], ['   points -> 982-vertex mesh', GRAY], ['', GRAY], ['== DONE in about 2 minutes', ORG]];
+  text(s, T.map(([t, c], i) => ({ text: t || ' ', options: { color: c, breakLine: i < T.length - 1 } })), { x: 0.9, y: 2.35, w: 5.7, h: 3.85, fontSize: 19, fontFace: 'Menlo', lineSpacingMultiple: 1.1 });
+  const steps = ['Started when my talk began', 'Same code and settings as every number here', 'Rotate the points and the mesh'];
+  steps.forEach((t, i) => {
+    const y = 1.85 + i * 1.35;
+    badge(s, 7.2, y, 0.72, i + 1, TEAL, `a${i + 1}_ld${i}`, 26);
+    text(s, t, { x: 8.15, y: y - 0.12, w: 4.6, h: 0.95, fontSize: 25, bold: true, valign: 'middle', objectName: `a${i + 1}_ld${i}_t` });
+  });
+  card(s, 7.2, 5.55, 5.5, 0.8, { none: true, line: ORG, lw: 2, name: 'a4_ldn' });
+  text(s, 'No GPU server: a MacBook M4 Pro', { x: 7.45, y: 5.55, w: 5.1, h: 0.8, fontSize: 21, color: WHITE, valign: 'middle', objectName: 'a4_ldt' });
+  credit(s, 'Code: github.com/fahadqaseem/csc5991-photos-to-mesh (demo/live_demo.sh)');
+  notes(s, [
+    'TIME: 7:30 to 9:15',
+    'SAY: "Now the live demo. Remember the command I started before my first slide? That was this whole pipeline, running on this laptop."',
+    '[CLICK] "It started when I began talking: VGGT and fusion, then MeshFlow."',
+    '[CLICK] "It is the same code and the same settings as every number in this talk."',
+    '[CLICK] Cmd+Tab to Terminal, press Enter. The viewer opens: fused points on the left, the mesh on the right, spinning. "Here are the million fused points, and here is the 982-vertex mesh MeshFlow made from them." Drag to rotate, scroll to zoom, Space pauses the spin. Point at the clean outline and at the coarse spots (the 32 cubed grid). Press Q to close, Cmd+Tab back to PowerPoint.',
+    '[CLICK] "And it needs no GPU server, just this MacBook. About 2 minutes per object."',
+    'SETUP BEFORE CLASS: open Terminal in the class repo folder (Final presentation/csc5991-photos-to-mesh). Right before slide 1, run ./demo/live_demo.sh and switch to PowerPoint. It runs about 2 minutes and then waits for Enter. Do not press Enter until this slide.',
+    'BACKUP: if the run failed or is still going, run ./demo/live_demo.sh show (opens the precomputed result instantly). If the viewer itself fails, go back to the video on slide 2.',
+    'REHEARSE TONIGHT: run it once with PowerPoint open and play the slide 2 video while it runs, to check nothing stutters. If it does, start the script during slide 3 instead (it still finishes by this slide).',
   ]);
 }
 // ---------------------------------------------------------------- DATA AND TRAINING
@@ -524,22 +529,22 @@ section('Results and discussion');
 { // 20 Questions
   const s = slide();
   text(s, 'Questions?', { x: 0.6, y: 2.2, w: 7, h: 1.4, fontSize: 72, bold: true, fontFace: HEAD, valign: 'middle' });
-  text(s, 'Try the demo: scan the code and upload a few photos', { x: 0.6, y: 3.75, w: 6.6, h: 1.0, fontSize: 24, color: SOFT });
+  text(s, 'Code, slides and results: scan the code', { x: 0.6, y: 3.75, w: 6.6, h: 1.0, fontSize: 24, color: SOFT });
   text(s, 'Fahad Qaseem Khawar  ·  fahadq@wayne.edu', { x: 0.6, y: 5.6, w: 7, h: 0.4, fontSize: 18, color: GRAY });
   card(s, 8.4, 1.6, 4.3, 4.3, { fill: WHITE, r: 0.14 });
-  img(s, 'anim/qr_vggt.png', 8.6, 1.8, 3.9, 3.9);
-  text(s, 'huggingface.co/spaces/facebook/vggt', { x: 8.1, y: 6.05, w: 4.9, h: 0.35, fontSize: 16, color: SOFT, align: 'center' });
+  img(s, 'anim/qr_repo.png', 8.6, 1.8, 3.9, 3.9);
+  text(s, 'github.com/fahadqaseem/csc5991-photos-to-mesh', { x: 7.6, y: 6.05, w: 5.9, h: 0.35, fontSize: 16, color: SOFT, align: 'center' });
   notes(s, [
     'TIME: after 20:00',
     'Q&A BANK',
-    '1. What are the inputs? 8 photos (518 px) plus the focal length. No camera poses, no depth sensor. (slide 6)',
-    '2. Do training and test inputs match? VGGT: trained on 17 real and synthetic datasets; my renders are in range. MeshFlow: trained on clean points from artist meshes, tested on my noisy reconstructed points; that gap is 6.24 vs the 2.93 ceiling. (slides 6, 16)',
+    '1. What are the inputs? 8 photos (518 px) plus the focal length. No camera poses, no depth sensor. (slide 5)',
+    '2. Do training and test inputs match? VGGT: trained on 17 real and synthetic datasets; my renders are in range. MeshFlow: trained on clean points from artist meshes, tested on my noisy reconstructed points; that gap is 6.24 vs the 2.93 ceiling. (slides 5, 16)',
     '3. How is it trained? The two big models are frozen as released. Only 3DGS is optimized, per object, 7,000 steps. Classical settings were tuned on 7 dev shapes; the 12 test shapes were never used for decisions. (slide 11, B1)',
-    '4. Classification or regression? VGGT regresses depth and cameras. MeshFlow is flow matching: it regresses a velocity field that moves noise to vertices; it is generative. (slide 9)',
-    '5. Explicit or implicit? TSDF is implicit (signed distance per voxel). Points, Gaussians and the mesh are explicit. (slide 5)',
-    '6. Speed and memory? About 25 + 20 + 50 s per object on a MacBook M4 Pro with 24 GB. VGGT memory grows with the number of frames, so 12 views is a sweet spot on the laptop. (slides 7, 15)',
+    '4. Classification or regression? VGGT regresses depth and cameras. MeshFlow is flow matching: it regresses a velocity field that moves noise to vertices; it is generative. (slide 8)',
+    '5. Explicit or implicit? TSDF is implicit (signed distance per voxel). Points, Gaussians and the mesh are explicit. (slide 4)',
+    '6. Speed and memory? About 25 + 20 + 50 s per object on a MacBook M4 Pro with 24 GB. VGGT memory grows with the number of frames, so 12 views is a sweet spot on the laptop. (slides 6, 15)',
     '7. Failure cases? Thin parts seen by one camera get averaged away by fusion; undersides are unseen with two high rings; the mesh model loses detail finer than its 32³ grid. (slides 13, 16)',
-    '8. How is the mesh extracted? Not with marching cubes: MeshFlow outputs vertices and faces directly. Marching cubes is only used inside fusion to get points. (slides 7, 9)',
+    '8. How is the mesh extracted? Not with marching cubes: MeshFlow outputs vertices and faces directly. Marching cubes is only used inside fusion to get points. (slides 6, 8)',
     '9. Moving scenes? No, static objects only. A moving scene would need something like 4D Gaussian Splatting (the sports example from Nov 30).',
     '10. Compared to the previous method? VGGT alone: point Chamfer 8.12; mine: 5.58 with 8 views, 5.29 with 12. Mesh: 9.58 to 6.24. (slides 12, 16, 17)',
     '11. Why not SAM 3D? Single image, so the back is generated, not measured. Good baseline for next steps. (slide 18)',
@@ -611,6 +616,26 @@ function table(s, rows, x, y, w, colW, o = {}) {
   title(s, 'Mesh scores by input, dev and test sets', 'Backup B5  ·  MeshFlow inputs');
   white(s, 'figs/2026-11-09_inputs.png', 0.6, 1.8, 12.1, 4.2, 0.12);
   notes(s, ['Source: 2026-11-09_inputs.png (repo results). Blue: dev set (7 shapes); orange: test set (12). Mean plus or minus standard deviation, seed 42. Upper bound: MeshFlow on clean ground-truth points.']);
+}
+
+{ // B6 code and resources
+  const s = slide();
+  title(s, 'Code and resources', 'Backup B6  ·  Links');
+  const L = [['This project', 'github.com/fahadqaseem/csc5991-photos-to-mesh', 'slides, demo script, results, deck source'],
+             ['Pipeline code', 'github.com/fahadqaseem/mesh', 'commit 6384ac5, included in the project repo as code/'],
+             ['VGGT', 'github.com/facebookresearch/vggt', 'online demo: huggingface.co/spaces/facebook/vggt'],
+             ['MeshFlow', 'github.com/facebookresearch/meshflow', 'released checkpoint used as-is']];
+  L.forEach(([a, b, c], i) => {
+    const y = 1.8 + i * 1.12;
+    card(s, 0.6, y, 8.2, 0.95);
+    text(s, a, { x: 0.8, y, w: 2.0, h: 0.95, fontSize: 18, bold: true, color: TEAL, valign: 'middle' });
+    text(s, [{ text: b, options: { fontSize: 16, bold: true, color: WHITE, breakLine: true } }, { text: c, options: { fontSize: 15, color: GRAY } }],
+      { x: 2.75, y, w: 6.0, h: 0.95, valign: 'middle' });
+  });
+  card(s, 9.3, 1.8, 3.4, 3.4, { fill: WHITE, r: 0.12 });
+  img(s, 'anim/qr_repo.png', 9.45, 1.95, 3.1, 3.1);
+  text(s, 'Project repo', { x: 9.3, y: 5.3, w: 3.4, h: 0.4, fontSize: 17, color: SOFT, align: 'center' });
+  notes(s, ['All links are public. The project repo pins the pipeline code at commit 6384ac5, the version behind every number in the talk.']);
 }
 
 (async () => {

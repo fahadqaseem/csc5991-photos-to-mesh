@@ -60,11 +60,23 @@ MeshFlow mesh Chamfer ×100 (8-view input): VGGT filtered points 9.58, TSDF poin
 2. Holes where no camera looks: 3DGS gap fill raises recall but adds outliers (78% of added points are off the surface); a third camera ring fixes more, with real observed points.
 3. The released MeshFlow model reads only 4,096 points on a 32³ grid, which now limits mesh quality.
 
+## Live demo
+
+`demo/live_demo.sh` runs the whole pipeline on the pencil pot photos on a laptop (about 2 minutes on a MacBook M4 Pro), then opens a 3D viewer with the fused points and the MeshFlow mesh side by side.
+
+```bash
+./demo/live_demo.sh          # run VGGT + TSDF fusion, alignment, MeshFlow; press Enter to open the viewer
+./demo/live_demo.sh show     # open the precomputed result instantly
+```
+
+It runs inside a set-up copy of the pipeline repo (Python environment and model weights, see `code/README.md`); set `MESH_DIR` to point at it. In the viewer: drag to rotate, scroll to zoom, Space to pause the spin, Q to close.
+
 ## Repository contents
 
 ```
 slides/            the presentation (PowerPoint, SF Pro fonts)
 media/             the 14 s pipeline video used on slide 2
+demo/              live demo: run the pipeline and view the result in 3D
 presentation_src/  scripts that build the deck, the renders and the 2D explainer animations
 code/              the pipeline (mesh repo, frozen at 6384ac5)
 ```
