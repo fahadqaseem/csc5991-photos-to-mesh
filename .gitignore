@@ -7,3 +7,9 @@ presentation_src/qa/
 __pycache__/
 node_modules/
 ~$*.pptx
+pipeline/.venv/
+pipeline/data/
+pipeline/outputs/
+pipeline/ckpt/
+pipeline/third_party/
+*.egg-info/

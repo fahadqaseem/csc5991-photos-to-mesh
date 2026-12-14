@@ -611,7 +611,7 @@ function table(s, rows, x, y, w, colW, o = {}) {
   const s = slide();
   title(s, 'Code and resources', 'Backup B6  ·  Links');
   const L = [['This project', 'github.com/fahadqaseem/csc5991-photos-to-mesh', 'slides, demo script, results, deck source'],
-             ['Pipeline code', 'github.com/fahadqaseem/mesh', 'commit 6384ac5, included in the project repo as code/'],
+             ['Pipeline code', 'pipeline/ folder in the project repo', 'VGGT + TSDF fusion, MeshFlow wrapper, evaluation'],
              ['VGGT', 'github.com/facebookresearch/vggt', 'online demo: huggingface.co/spaces/facebook/vggt'],
              ['MeshFlow', 'github.com/facebookresearch/meshflow', 'released checkpoint used as-is']];
   L.forEach(([a, b, c], i) => {
@@ -624,7 +624,7 @@ function table(s, rows, x, y, w, colW, o = {}) {
   card(s, 9.3, 1.8, 3.4, 3.4, { fill: WHITE, r: 0.12 });
   img(s, 'anim/qr_repo.png', 9.45, 1.95, 3.1, 3.1);
   text(s, 'Project repo', { x: 9.3, y: 5.3, w: 3.4, h: 0.4, fontSize: 17, color: SOFT, align: 'center' });
-  notes(s, ['All links are public. The project repo pins the pipeline code at commit 6384ac5, the version behind every number in the talk.']);
+  notes(s, ['All links are public. The pipeline/ folder in the project repo is the exact code behind every number in the talk.']);
 }
 
 (async () => {

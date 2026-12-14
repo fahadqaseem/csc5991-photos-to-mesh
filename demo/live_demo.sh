@@ -4,13 +4,13 @@
 #   ./demo/live_demo.sh          run the whole pipeline now (about 2 minutes), then press Enter to view
 #   ./demo/live_demo.sh show     skip the run and open the precomputed result (backup, opens instantly)
 #
-# Runs inside the working mesh repo (it has the Python environment and the model weights).
+# Runs inside pipeline/ (after its setup: Python environment and model weights), or MESH_DIR if set.
 # Same three steps and settings as the run behind the slides (982-vertex mesh, seed 42).
 set -euo pipefail
 
-MESH_DIR="${MESH_DIR:-/Users/fahad/Downloads/To keep/2026/11 Nov/mesh}"
-SCENE=data/scenes/pencilpot_299291
 HERE="$(cd "$(dirname "$0")" && pwd)"
+MESH_DIR="${MESH_DIR:-$HERE/../pipeline}"
+SCENE=data/scenes/pencilpot_299291
 cd "$MESH_DIR"
 PY=.venv/bin/python
 

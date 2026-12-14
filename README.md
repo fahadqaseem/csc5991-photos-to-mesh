@@ -69,7 +69,7 @@ MeshFlow mesh Chamfer ×100 (8-view input): VGGT filtered points 9.58, TSDF poin
 ./demo/live_demo.sh show     # open the precomputed result instantly
 ```
 
-It runs inside a set-up copy of the pipeline repo (Python environment and model weights, see `code/README.md`); set `MESH_DIR` to point at it. In the viewer: drag to rotate, scroll to zoom, Space to pause the spin, Q to close.
+It runs inside `pipeline/` once that is set up (Python environment and model weights, see `pipeline/README.md`); set `MESH_DIR` to use another set-up copy. In the viewer: drag to rotate, scroll to zoom, Space to pause the spin, Q to close.
 
 ## Repository contents
 
@@ -78,20 +78,14 @@ slides/            the presentation (PowerPoint, SF Pro fonts)
 media/             the 14 s pipeline video used on slide 2
 demo/              live demo: run the pipeline and view the result in 3D
 presentation_src/  scripts that build the deck, the renders and the 2D explainer animations
-code/              the pipeline (mesh repo, frozen at 6384ac5)
+pipeline/          the pipeline code (VGGT, TSDF fusion, MeshFlow, evaluation)
 ```
 
 ## Code
 
-The pipeline code is in the `code/` folder: a link (git submodule) to [github.com/fahadqaseem/mesh](https://github.com/fahadqaseem/mesh), frozen at commit `6384ac5` (Dec 2, 2026), the exact version behind every number above. Clone with:
+The pipeline code is in the `pipeline/` folder: VGGT + TSDF fusion, alignment, MeshFlow and the evaluation, the exact version behind every number above. Setup and run instructions are in `pipeline/README.md`.
 
-```bash
-git clone --recursive https://github.com/fahadqaseem/csc5991-photos-to-mesh.git
-```
-
-Setup and run instructions are in `code/README.md`.
-
-To rebuild the deck: `cd presentation_src && node build_deck.js && python3 add_animations.py deck_raw.pptx deck.pptx` (needs Node with `pptxgenjs`). The render scripts (`render3d.py`, `hero.py`) read pipeline outputs (`data/pp_*.ply`, photos) exported from the pipeline's `outputs/`, which are not included here.
+To rebuild the deck: `cd presentation_src && node build_deck.js && python3 add_animations.py deck_raw.pptx deck.pptx` (needs Node with `pptxgenjs`). The render scripts (`render3d.py`, `hero.py`) read pipeline outputs (`data/pp_*.ply`, photos) exported from `pipeline/outputs/`, which are not included here.
 
 ## Credits
 
